@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Two-Minute Drill - Mobile</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;800&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .game-container {
+      height: 100vh;
+      background: linear-gradient(135deg, #0a4d0a 0%, #1a5f1a 50%, #0d3d0d 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 50px,
+          rgba(255,255,255,0.03) 50px,
+          rgba(255,255,255,0.03) 100px
+        );
+      pointer-events: none;
+    }
+
+    .intro-screen, .end-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 12vw, 4rem);
+      color: #ffd700;
+      text-shadow: 
+        0 0 20px rgba(255, 215, 0, 0.5),
+        4px 4px 0 #c41e3a,
+        8px 8px 0 rgba(0,0,0,0.3);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      animation: glow 2s ease-in-out infinite;
+      text-align: center;
+    }
+
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 4px 4px 0 #c41e3a, 8px 8px 0 rgba(0,0,0,0.3); }
+      50% { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 4px 4px 0 #c41e3a, 8px 8px 0 rgba(0,0,0,0.3); }
+    }
+
+    .scenario-box {
+      background: rgba(0,0,0,0.6);
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      padding: 0.75rem;
+      max-width: 100%;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .scenario-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      color: #ffd700;
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .scenario-details {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #e0e0e0;
+    }
+
+    .scenario-details ul {
+      list-style-position: inside;
+      margin-left: 0;
+    }
+
+    .scenario-details li {
+      margin-bottom: 0.25rem;
+    }
+
+    .scenario-details strong {
+      color: #ffd700;
+      font-weight: 800;
+    }
+
+    .highlight-score {
+      color: #c41e3a;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .start-button, .replay-button {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #c41e3a 0%, #8b1428 100%);
+      color: white;
+      border: 4px solid #ffd700;
+      padding: 1rem 3rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      box-shadow: 0 6px 20px rgba(196, 30, 58, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .start-button:active, .replay-button:active {
+      transform: scale(0.95);
+    }
+
+    .game-screen {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 1rem;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.8);
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+
+    .score-section {
+      text-align: center;
+      flex: 1;
+    }
+
+    .team-label {
+      font-size: 0.7rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.15rem;
+    }
+
+    .score-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: #ffd700;
+      line-height: 1;
+    }
+
+    .score-losing {
+      color: #c41e3a;
+    }
+
+    .score-winning {
+      color: #4caf50;
+    }
+
+    .clock-section {
+      text-align: center;
+      flex: 1;
+    }
+
+    .clock-label {
+      font-size: 0.65rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.15rem;
+    }
+
+    .clock-time {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: white;
+      line-height: 1;
+    }
+
+    .clock-critical {
+      color: #ff4444;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .clock-status {
+      font-size: 0.6rem;
+      margin-top: 0.15rem;
+      font-weight: 600;
+      color: #4caf50;
+    }
+
+    .clock-running {
+      color: #ff4444;
+    }
+
+    .situation-box {
+      background: rgba(0,0,0,0.6);
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .situation-info {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: #ffd700;
+    }
+
+    .situation-divider {
+      color: white;
+      margin: 0 0.5rem;
+    }
+
+    .timeout-section {
+      background: rgba(0,0,0,0.6);
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .timeout-label {
+      font-size: 0.9rem;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .timeout-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .timeout-btn {
+      width: 50px;
+      height: 44px;
+      border-radius: 8px;
+      border: 3px solid #ffd700;
+      background: #4caf50;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .timeout-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .timeout-btn:disabled {
+      background: #333;
+      border-color: #555;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .play-selector {
+      flex: 1;
+      background: rgba(0,0,0,0.6);
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      padding: 0.75rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .play-button {
+      font-family: 'Barlow', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1a5f1a 0%, #0d3d0d 100%);
+      color: white;
+      border: 3px solid #4caf50;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-button:active {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #4caf50 0%, #2d7a2d 100%);
+      border-color: #ffd700;
+    }
+
+    .play-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .play-result-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .play-result-content {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 8vw, 2.5rem);
+      color: #ffd700;
+      text-align: center;
+      padding: 2rem;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+    }
+
+    .end-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 15vw, 5rem);
+      margin-bottom: 1rem;
+      text-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+      animation: bounceIn 0.8s ease;
+      text-align: center;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .end-title.win {
+      color: #4caf50;
+      text-shadow: 
+        0 0 30px rgba(76, 175, 80, 0.8),
+        4px 4px 0 rgba(0,0,0,0.3);
+    }
+
+    .end-title.lose {
+      color: #c41e3a;
+      text-shadow: 
+        0 0 30px rgba(196, 30, 58, 0.8),
+        4px 4px 0 rgba(0,0,0,0.3);
+    }
+
+    .end-message {
+      font-size: clamp(1.2rem, 5vw, 1.8rem);
+      color: white;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .final-score {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: #ffd700;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="game-container"></div>
+
+  <script>
+    let scrollPosition = 0;
+
+    // Game State
+    let gameState = {
+      screen: 'intro',
+      score: { player: 9, opponent: 14 },
+      timeRemaining: 120,
+      timeoutsLeft: 2,
+      fieldPosition: 25,
+      down: 1,
+      distance: 10,
+      yardsToFirstDown: 10,
+      clockRunning: false,
+      playLog: [],
+      showPlayResult: false,
+      lastPlayDescription: '',
+      clockInterval: null,
+      playInProgress: false
+    };
+
+    // Utility Functions
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function addToLog(message) {
+      gameState.playLog.unshift(message);
+      gameState.playLog = gameState.playLog.slice(0, 5);
+    }
+
+    function getDefensiveFormation() {
+      // Red zone takes priority
+      if (gameState.fieldPosition >= 80) return 'redzone';
+      
+      // 4th & 2 or less
+      if (gameState.down === 4 && gameState.distance <= 2) return 'run';
+      
+      // 1st or 2nd down: 75% pass defense, 25% blitz
+      if (gameState.down === 1 || gameState.down === 2) {
+        return Math.random() < 0.75 ? 'pass' : 'blitz';
+      }
+      
+      // Otherwise: balanced
+      return 'balanced';
+    }
+
+    function calculateOutcome(playType, defense) {
+      let yards = 0;
+      let timeUsed = 5;
+      let clockStops = false;
+      let turnover = false;
+      let description = '';
+
+      if (playType === 'inside-run') {
+        if (defense === 'run') {
+          yards = Math.floor(Math.random() * 3) + 1;
+          description = `Inside run stuffed for ${yards} yard${yards !== 1 ? 's' : ''}`;
+        } else if (defense === 'pass') {
+          yards = Math.floor(Math.random() * 5) + 3;
+          description = `Inside run exploits light box for ${yards} yards`;
+        } else {
+          yards = Math.floor(Math.random() * 4) + 2;
+          description = `Inside run gains ${yards} yards`;
+        }
+        timeUsed = 10;
+        clockStops = Math.random() < 0.1;
+      }
+      else if (playType === 'outside-run') {
+        if (defense === 'run') {
+          yards = Math.random() < 0.3 ? -1 : Math.floor(Math.random() * 4) + 1;
+          description = yards < 0 ? `Outside run loses ${Math.abs(yards)} yard` : `Outside run gains ${yards} yards`;
+        } else {
+          yards = Math.floor(Math.random() * 5) + 3;
+          description = `Outside run breaks for ${yards} yards`;
+        }
+        timeUsed = 10;
+        clockStops = Math.random() < 0.35;
+      }
+      else if (playType === 'slant') {
+        if (Math.random() < 0.25) {
+          description = "Slant route - incomplete!";
+          clockStops = true;
+        } else {
+          yards = Math.floor(Math.random() * 5) + 3;
+          description = `Quick slant complete for ${yards} yards`;
+          timeUsed = 10;
+          clockStops = Math.random() < 0.15;
+        }
+      }
+      else if (playType === 'out-route') {
+        if (Math.random() < 0.3) {
+          description = "Out route - incomplete!";
+          clockStops = true;
+        } else {
+          yards = Math.floor(Math.random() * 4) + 5;
+          description = `Out route complete for ${yards} yards`;
+          timeUsed = 10;
+          clockStops = Math.random() < 0.6;
+        }
+      }
+      else if (playType === 'medium-pass') {
+        if (Math.random() < 0.35) {
+          description = "Medium pass - incomplete!";
+          clockStops = true;
+        } else {
+          yards = Math.floor(Math.random() * 8) + 8;
+          description = `Medium pass complete for ${yards} yards`;
+          timeUsed = 10;
+          clockStops = Math.random() < 0.25;
+        }
+      }
+      else if (playType === 'deep-pass') {
+        if (defense === 'blitz') {
+          if (Math.random() < 0.35) {
+            yards = -6;
+            description = "SACKED! QB pressured on deep route";
+            timeUsed = 5;
+          } else {
+            yards = Math.floor(Math.random() * 21) + 20;
+            description = `🚀 DEEP PASS! Big gain of ${yards} yards!`;
+            timeUsed = 10;
+            clockStops = Math.random() < 0.18;
+          }
+        } else if (defense === 'pass' || defense === 'redzone') {
+          if (Math.random() < 0.05) {
+            description = "❌ INTERCEPTED! Deep ball picked off!";
+            turnover = true;
+          } else if (Math.random() < 0.75) {
+            description = "Deep pass - overthrown, incomplete";
+            clockStops = true;
+          } else {
+            yards = Math.floor(Math.random() * 21) + 20;
+            description = `Deep pass complete for ${yards} yards!`;
+            timeUsed = 10;
+          }
+        } else {
+          if (Math.random() < 0.6) {
+            description = "Deep pass - incomplete!";
+            clockStops = true;
+          } else {
+            yards = Math.floor(Math.random() * 21) + 20;
+            description = `Deep pass complete for ${yards} yards!`;
+            timeUsed = 10;
+          }
+        }
+      }
+      else if (playType === 'spike') {
+        description = "Ball spiked to stop the clock";
+        timeUsed = 2;
+        clockStops = true;
+      }
+
+      if (clockStops && yards !== 0 && !turnover) {
+        description += " - OUT OF BOUNDS!";
+      }
+
+      return { yards, timeUsed, clockStops, turnover, description };
+    }
+
+    function startClock() {
+      stopClock();
+      gameState.clockRunning = true;
+      gameState.clockInterval = setInterval(() => {
+        if (gameState.timeRemaining > 0) {
+          gameState.timeRemaining--;
+          render();
+          if (gameState.timeRemaining === 0) {
+            endGame('time');
+          }
+        }
+      }, 1000);
+    }
+
+    function stopClock() {
+      if (gameState.clockInterval) {
+        clearInterval(gameState.clockInterval);
+        gameState.clockInterval = null;
+      }
+      gameState.clockRunning = false;
+    }
+
+    function endGame(reason) {
+      stopClock();
+      gameState.playInProgress = false;
+      
+      setTimeout(() => {
+        if (reason === 'touchdown') {
+          gameState.screen = 'won';
+        } else {
+          gameState.screen = 'lost';
+        }
+        render();
+      }, 3000);
+    }
+
+    function executePlay(playType) {
+      if (gameState.screen !== 'playing' || gameState.showPlayResult || gameState.playInProgress) return;
+
+      if (gameState.timeRemaining <= 0) {
+        endGame('time');
+        return;
+      }
+
+      gameState.playInProgress = true;
+      const defense = getDefensiveFormation();
+      const outcome = calculateOutcome(playType, defense);
+
+      gameState.showPlayResult = true;
+      gameState.lastPlayDescription = outcome.description;
+      render();
+
+      setTimeout(() => {
+        if (gameState.timeRemaining <= 0) {
+          endGame('time');
+          return;
+        }
+
+        if (outcome.turnover) {
+          addToLog(`💀 ${outcome.description}`);
+          endGame('turnover');
+          return;
+        }
+
+        const newPosition = Math.min(100, gameState.fieldPosition + outcome.yards);
+        gameState.fieldPosition = newPosition;
+
+        if (newPosition >= 100) {
+          addToLog(`🎉 TOUCHDOWN! ${outcome.description}`);
+          endGame('touchdown');
+          return;
+        }
+
+        gameState.timeRemaining = Math.max(0, gameState.timeRemaining - outcome.timeUsed);
+
+        if (gameState.timeRemaining <= 0) {
+          addToLog(outcome.description);
+          endGame('time');
+          return;
+        }
+
+        const newYardsToFirstDown = gameState.yardsToFirstDown - outcome.yards;
+
+        if (newYardsToFirstDown <= 0) {
+          gameState.down = 1;
+          gameState.distance = 10;
+          gameState.yardsToFirstDown = 10;
+          addToLog(`⛓️ FIRST DOWN! ${outcome.description}`);
+          if (outcome.clockStops) {
+            stopClock();
+          } else {
+            startClock();
+          }
+        } else if (gameState.down >= 4) {
+          addToLog(`💀 Turnover on downs! ${outcome.description}`);
+          endGame('turnover');
+          return;
+        } else {
+          gameState.down++;
+          gameState.distance = newYardsToFirstDown;
+          gameState.yardsToFirstDown = newYardsToFirstDown;
+          addToLog(outcome.description);
+          if (outcome.clockStops) {
+            stopClock();
+          } else {
+            startClock();
+          }
+        }
+
+        gameState.showPlayResult = false;
+        gameState.playInProgress = false;
+        render();
+      }, 2500);
+    }
+
+    function useTimeout() {
+      if (gameState.timeoutsLeft > 0 && gameState.clockRunning) {
+        gameState.timeoutsLeft--;
+        stopClock();
+        addToLog("⏸️ TIMEOUT called!");
+        render();
+      }
+    }
+
+    function startGame() {
+      gameState.screen = 'playing';
+      addToLog("🏈 Two-Minute Drill begins! You're down 14-9. Need a TD to win!");
+      render();
+    }
+
+    function resetGame() {
+      stopClock();
+      gameState = {
+        screen: 'intro',
+        score: { player: 9, opponent: 14 },
+        timeRemaining: 120,
+        timeoutsLeft: 2,
+        fieldPosition: 25,
+        down: 1,
+        distance: 10,
+        yardsToFirstDown: 10,
+        clockRunning: false,
+        playLog: [],
+        showPlayResult: false,
+        lastPlayDescription: '',
+        clockInterval: null,
+        playInProgress: false
+      };
+      render();
+    }
+
+    // Render Functions
+    function renderIntro() {
+      return `
+        <div class="intro-screen">
+          <h1 class="game-title">Two-Minute Drill</h1>
+          
+          <div class="scenario-box">
+            <div class="scenario-title">The Situation</div>
+            <div class="scenario-details">
+              <ul>
+                <li><strong>Score:</strong> <span class="highlight-score">Lions 14 - Gladiators 9</span></li>
+                <li><strong>Time Remaining:</strong> 2:00 (Fourth Quarter)</li>
+                <li><strong>Field Position:</strong> Your own 25-yard line</li>
+                <li><strong>Timeouts:</strong> 2 remaining</li>
+              </ul>
+              <div style="margin-top: 0.5rem;">
+              You are the Offensive Coordinator for the Gladiators. What plays will you call? You need a TD to win.
+              </div>
+            </div>
+          </div>
+
+          <button class="start-button" onclick="startGame()">Start Drive</button>
+        </div>
+      `;
+    }
+
+    function renderGame() {
+      const downText = gameState.down === 1 ? '1st' : gameState.down === 2 ? '2nd' : gameState.down === 3 ? '3rd' : '4th';
+      const yardLineText = gameState.fieldPosition < 50 
+        ? `Own ${gameState.fieldPosition}` 
+        : gameState.fieldPosition === 50 
+          ? '50' 
+          : `Opp ${100 - gameState.fieldPosition}`;
+      
+      return `
+        <div class="game-screen">
+          <div class="scoreboard">
+            <div class="score-section">
+              <div class="team-label">Lions</div>
+              <div class="score-value ${gameState.score.opponent > gameState.score.player ? 'score-winning' : ''}">
+                ${gameState.score.opponent}
+              </div>
+            </div>
+
+            <div class="clock-section">
+              <div class="clock-label">Time</div>
+              <div class="clock-time ${gameState.timeRemaining < 30 ? 'clock-critical' : ''}">
+                ${formatTime(gameState.timeRemaining)}
+              </div>
+              <div class="clock-status ${gameState.clockRunning ? 'clock-running' : ''}">
+                ${gameState.clockRunning ? '▶ RUN' : '⏸ STOP'}
+              </div>
+            </div>
+
+            <div class="score-section">
+              <div class="team-label">Gladiators</div>
+              <div class="score-value ${gameState.score.player > gameState.score.opponent ? 'score-winning' : 'score-losing'}">
+                ${gameState.score.player}
+              </div>
+            </div>
+          </div>
+
+          <div class="situation-box">
+            <div class="situation-info">
+              ${downText} & ${gameState.distance}<span class="situation-divider">|</span>${yardLineText}
+            </div>
+          </div>
+
+          <div class="timeout-section">
+            <div class="timeout-label">Timeouts</div>
+            <div class="timeout-buttons">
+              <button class="timeout-btn" onclick="useTimeout()" ${gameState.timeoutsLeft < 1 || !gameState.clockRunning ? 'disabled' : ''}>TO</button>
+              <button class="timeout-btn" onclick="useTimeout()" ${gameState.timeoutsLeft < 2 || !gameState.clockRunning ? 'disabled' : ''}>TO</button>
+            </div>
+          </div>
+
+          <div class="play-selector">
+            <button class="play-button" onclick="executePlay('inside-run')" ${gameState.showPlayResult ? 'disabled' : ''}>Inside Run</button>
+            <button class="play-button" onclick="executePlay('outside-run')" ${gameState.showPlayResult ? 'disabled' : ''}>Outside Run</button>
+            <button class="play-button" onclick="executePlay('slant')" ${gameState.showPlayResult ? 'disabled' : ''}>Quick Slant</button>
+            <button class="play-button" onclick="executePlay('out-route')" ${gameState.showPlayResult ? 'disabled' : ''}>Out Route</button>
+            <button class="play-button" onclick="executePlay('medium-pass')" ${gameState.showPlayResult ? 'disabled' : ''}>Medium Pass</button>
+            <button class="play-button" onclick="executePlay('deep-pass')" ${gameState.showPlayResult ? 'disabled' : ''}>Deep Pass</button>
+            <button class="play-button" onclick="executePlay('spike')" ${gameState.showPlayResult ? 'disabled' : ''}>Spike Ball</button>
+          </div>
+        </div>
+
+        ${gameState.showPlayResult ? `
+          <div class="play-result-overlay">
+            <div class="play-result-content">${gameState.lastPlayDescription}</div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderEnd() {
+      const isWin = gameState.screen === 'won';
+      const finalPlayerScore = isWin ? gameState.score.player + 7 : gameState.score.player;
+      
+      return `
+        <div class="end-screen">
+          <h1 class="end-title ${isWin ? 'win' : 'lose'}">
+            ${isWin ? 'Touchdown!' : 'Game Over'}
+          </h1>
+          <div class="end-message">
+            ${isWin 
+              ? `Touchdown, you win!`
+              : `Lions defense prevails, you lose!`}
+          </div>
+          <div class="final-score">
+            ${isWin 
+              ? `Final: Gladiators ${finalPlayerScore} - Lions ${gameState.score.opponent}`
+              : `Final: Lions ${gameState.score.opponent} - Gladiators ${gameState.score.player}`}
+          </div>
+          <button class="replay-button" onclick="resetGame()">Play Again</button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      
+      // Save scroll position if play selector exists
+      const playSelector = document.querySelector('.play-selector');
+      if (playSelector) {
+        scrollPosition = playSelector.scrollTop;
+      }
+      
+      if (gameState.screen === 'intro') {
+        app.innerHTML = renderIntro();
+      } else if (gameState.screen === 'playing') {
+        app.innerHTML = renderGame();
+        
+        // Restore scroll position after render
+        setTimeout(() => {
+          const newPlaySelector = document.querySelector('.play-selector');
+          if (newPlaySelector && scrollPosition > 0) {
+            newPlaySelector.scrollTop = scrollPosition;
+          }
+        }, 0);
+      } else {
+        app.innerHTML = renderEnd();
+      }
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
